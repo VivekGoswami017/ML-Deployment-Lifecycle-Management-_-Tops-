@@ -1,0 +1,42 @@
+=== Newman Run ===
+newman
+
+loan_risk_api
+
+→ POST /score - Approve Case
+  POST http://127.0.0.1:8000/score [200 OK, 175B, 72ms]
+  √  Status code is 200
+  √  Decision is Approve
+
+→ POST /score - Reject Case
+  POST http://127.0.0.1:8000/score [200 OK, 174B, 13ms]
+  √  Status code is 200
+  √  Decision is Reject
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                 4 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 256ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 99B (approx)                              │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 42ms [min: 13ms, max: 72ms, s.d.: 29ms] │
+└────────────────────────────────────────────────────────────────┘
+
+=== Streamlit Direct vs API_URL ===
+Case 1 Direct: Decision: **Approve** | Default Probability: **0.064** (Direct (scoring.py))
+Case 1 API   : Decision: **Approve** | Default Probability: **0.064** (API (http://127.0.0.1:8000/score))
+Case 2 Direct: Decision: **Review** | Default Probability: **0.397** (Direct (scoring.py))
+Case 2 API   : Decision: **Review** | Default Probability: **0.397** (API (http://127.0.0.1:8000/score))
+Case 3 Direct: Decision: **Reject** | Default Probability: **0.957** (Direct (scoring.py))
+Case 3 API   : Decision: **Reject** | Default Probability: **0.957** (API (http://127.0.0.1:8000/score))

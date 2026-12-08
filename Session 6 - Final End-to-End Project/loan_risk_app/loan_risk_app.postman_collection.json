@@ -1,0 +1,121 @@
+{
+  "info": {
+    "_postman_id": "9a1c3f4e-5d22-4a8b-b123-7e8f9a0b1c2d",
+    "name": "loan_risk_api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /score - Approve Case",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Decision is Approve\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.decision).to.eql(\"Approve\");",
+              "    pm.expect(jsonData.default_probability).to.be.below(0.30);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monthly_income_inr\": 120000,\n  \"loan_amount_inr\": 200000,\n  \"tenure_months\": 36,\n  \"credit_score\": 780,\n  \"existing_emi_inr\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/score",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "score"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /score - Reject Case",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Decision is Reject\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.decision).to.eql(\"Reject\");",
+              "    pm.expect(jsonData.default_probability).to.be.at.least(0.60);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monthly_income_inr\": 22000,\n  \"loan_amount_inr\": 400000,\n  \"tenure_months\": 12,\n  \"credit_score\": 450,\n  \"existing_emi_inr\": 9000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/score",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "score"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
