@@ -1,0 +1,111 @@
+=== Python Endpoint & Validation Checks ===
+GET /health: 200 {'status': 'ok', 'model_version': 'v1'}
+POST /predict (Valid 1): 200 {'predicted_price_inr': 110031, 'model_version': 'v1'}
+POST /predict (Valid 2): 200 {'predicted_price_inr': 138858, 'model_version': 'v1'}
+POST /predicts (404): 404 {'detail': 'Not Found'}
+GET /predict (405): 405 {'detail': 'Method Not Allowed'}
+POST /predict missing engine_cc (422): 422 {'error': 'invalid_input', 'fields': ['engine_cc']}
+POST /predict km_driven='abc' (422): 422 {'error': 'invalid_input', 'fields': ['km_driven']}
+All FastAPI checks passed!
+
+=== Newman Full Collection Run ===
+newman
+
+bike_price_api
+
+→ GET /health
+  GET http://127.0.0.1:8000/health [200 OK, 161B, 34ms]
+  √  Status code is 200
+
+→ POST /predict - Valid 1
+  POST http://127.0.0.1:8000/predict [200 OK, 176B, 14ms]
+  √  Status code is 200
+  √  predicted_price_inr is a number above 0
+
+→ POST /predict - Valid 2
+  POST http://127.0.0.1:8000/predict [200 OK, 176B, 12ms]
+  √  Status code is 200
+  √  predicted_price_inr is a number above 0
+
+□ error_cases
+└ POST /predicts - Wrong path (404)
+  POST http://127.0.0.1:8000/predicts [404 Not Found, 154B, 3ms]
+  √  Status code is 404
+
+└ GET /predict - Wrong method (405)
+  GET http://127.0.0.1:8000/predict [405 Method Not Allowed, 185B, 3ms]
+  √  Status code is 405
+
+└ POST /predict - Missing engine_cc (422)
+  POST http://127.0.0.1:8000/predict [422 Unprocessable Content, 192B, 4ms]
+  √  Status code is 422
+  √  error equals invalid_input
+
+└ POST /predict - km_driven as text (422)
+  POST http://127.0.0.1:8000/predict [422 Unprocessable Content, 192B, 2ms]
+  √  Status code is 422
+  √  error equals invalid_input
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                7 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                7 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               11 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 669ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 287B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 10ms [min: 2ms, max: 34ms, s.d.: 10ms] │
+└───────────────────────────────────────────────────────────────┘
+
+=== Newman error_cases Folder Run ===
+newman
+
+bike_price_api
+
+□ error_cases
+└ POST /predicts - Wrong path (404)
+  POST http://127.0.0.1:8000/predicts [404 Not Found, 154B, 29ms]
+  √  Status code is 404
+
+└ GET /predict - Wrong method (405)
+  GET http://127.0.0.1:8000/predict [405 Method Not Allowed, 185B, 4ms]
+  √  Status code is 405
+
+└ POST /predict - Missing engine_cc (422)
+  POST http://127.0.0.1:8000/predict [422 Unprocessable Content, 192B, 4ms]
+  √  Status code is 422
+  √  error equals invalid_input
+
+└ POST /predict - km_driven as text (422)
+  POST http://127.0.0.1:8000/predict [422 Unprocessable Content, 192B, 3ms]
+  √  Status code is 422
+  √  error equals invalid_input
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                4 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                4 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                6 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 415ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 149B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 10ms [min: 3ms, max: 29ms, s.d.: 10ms] │
+└───────────────────────────────────────────────────────────────┘
